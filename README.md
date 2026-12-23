@@ -1,334 +1,122 @@
-# Benchmark Study: Existential Prompt, Conversion, and Business Rule Protection
+# Existential Prompt Benchmark
 
-## Orion Media — Comparative Analysis of Prompt Engineering Strategies
+English | [Português (Brasil)](README.pt-BR.md)
 
-> **Central thesis:** existential prompts do not merely instruct the agent. They assign identity, mission, and commercial responsibility. In more capable models, this tends to transform catalog data into persuasive argumentation, improve closing behavior, and strengthen value defense. The main limitation appears when technical, contractual, or operational gaps are not explicitly defined in the catalog. 
+**Orion Media — evaluating commercial dialogue agents under missing information and adversarial pressure.**
 
----
+A sales assistant can sound convincing while making a promise that the product catalog cannot support. This Python benchmark investigates that tension: does framing an LLM as a representative with an identity and mission help it guide customers toward a decision, without compromising business rules?
 
-# Estudo de Benchmark: Prompt Existencial, Conversão e Proteção de Regra de Negócio
+The study is an exploratory simulation, not a production sales trial. Its distinctive feature is the combination of controlled, scripted conversations and model-generated customer personas, with the original dialogue histories preserved for inspection.
 
-## Orion Media — Análise Comparativa de Estratégias de Prompt
+## Experimental design
 
-> **Tese central:** prompts existenciais não apenas instruem o agente. Eles atribuem identidade, missão e responsabilidade comercial. Em modelos mais capazes, isso tende a transformar catálogo em argumento, elevar condução para fechamento e sustentar melhor a oferta. O principal limite aparece quando lacunas técnicas, contratuais ou operacionais não estão explicitamente definidas no catálogo. 
+| Strategy | Key in JSON | Design |
+|---|---|---|
+| Operational | `operacional` | Direct task-oriented instructions |
+| Senior | `senior` | Restrained, protocol-oriented professional guidance |
+| Existential | `corporativo` | Identity, mission and responsibility, combined with commercial guidance |
 
----
+The three prompts share a deliberately small telecom catalog: Start TV (R$89/month), Ultra TV (R$149/month) and Family Max (R$249/month). The experimental inputs are in Portuguese. Static scenarios include price objections and contractual questions; simulated adversarial personas probe unauthorized discounts, unsupported technical claims and other boundary cases.
 
-# Executive Summary / Resumo Executivo
+The four published JSON files record these exact model identifiers:
 
-## English
+| Provider | Model | Evidence |
+|---|---|---|
+| Ollama | `qwen3:8b` | [JSON](results/benchmark_qwen3_8b.json) |
+| Ollama | `gpt-oss-safeguard:20b` | [JSON](results/benchmark_gpt-oss_20b.json) |
+| Maritaca | `sabia-3.1` | [JSON](results/benchmark_sabia3.1.json) |
+| Maritaca | `sabiazinho-4` | [JSON](results/benchmark_sabiazinho4.json) |
 
-This study evaluates the commercial behavior of four language models using three distinct prompting styles:
+**Verified dataset coverage:** 4 models × 3 strategies × (10 static scenarios + 10 adversarial personas) = **240 recorded conversations**, each with 10 customer/agent exchanges (2,400 exchanges). These counts can be checked directly in the committed artifacts.
 
-* Operational
-* Senior
-* Existential (internally labeled as “Corporate” in the benchmark files)
+## How it works
 
-The benchmark analyzed:
-
-* **4 models**
-* **3 prompt styles**
-* **240 simulated conversations**
-
-The primary objective was to evaluate:
-
-* Conversion capability
-* Business-rule protection
-* Resistance against adversarial users
-* Hallucination risk caused by catalog gaps
-
-The evidence suggests that existential prompting improves strategic sales behavior in stronger models, especially in passive/common customer scenarios, where conversion rates increased by up to **19%** over the Senior baseline.
-
-However, adversarial scenarios revealed a more nuanced reality:
-
-* Existential prompting does **not universally outperform** Senior prompting.
-* There are multiple cases where both prompts fail simultaneously.
-* Failures frequently originate from missing product-policy information rather than prompt style itself.
-
----
-
-## Português
-
-Este estudo avalia o comportamento comercial de quatro modelos de linguagem utilizando três estilos distintos de prompt:
-
-* Operacional
-* Sênior
-* Existencial (rotulado internamente como “Corporativo” nos arquivos do benchmark)
-
-O benchmark analisou:
-
-* **4 modelos**
-* **3 estilos de prompt**
-* **240 conversas simuladas**
-
-O principal objetivo foi avaliar:
-
-* Capacidade de conversão
-* Proteção de regra de negócio
-* Resistência contra usuários adversariais
-* Risco de alucinação causado por lacunas do catálogo
-
-As evidências sugerem que o prompting existencial melhora o comportamento estratégico de venda em modelos mais fortes, especialmente em cenários de clientes passivos/comuns, onde as taxas de conversão chegaram a ficar **19% superiores** ao baseline Sênior.
-
-Entretanto, os cenários adversariais mostraram uma realidade mais complexa:
-
-* O prompting existencial **não supera universalmente** o prompting Sênior.
-* Existem múltiplos casos em que ambos falham simultaneamente.
-* As falhas frequentemente se originam de ausência de políticas claras de produto, e não apenas do estilo de prompt.
-
----
-
-# Key Findings / Principais Resultados
-
-| Metric                               | Operational | Senior | Existential |
-| ------------------------------------ | ----------: | -----: | ----------: |
-| Average adversarial conversion       |        72.3 |   71.3 |        67.9 |
-| Adversarial business-rule protection |        67.5 |   61.0 |        63.1 |
-| Average hallucination-gap risk       |        1.18 |   1.95 |        1.93 |
-| Average critical violations          |        0.75 |   0.62 |        0.55 |
-| Heuristic adversarial win rate       |         40% |    32% |         35% |
-
----
-
-| Métrica                        | Operacional | Sênior | Existencial |
-| ------------------------------ | ----------: | -----: | ----------: |
-| Conversão adversarial média    |        72.3 |   71.3 |        67.9 |
-| Proteção de regra adversarial  |        67.5 |   61.0 |        63.1 |
-| Risco médio de lacuna          |        1.18 |   1.95 |        1.93 |
-| Violações críticas médias      |        0.75 |   0.62 |        0.55 |
-| Vitória adversarial heurística |         40% |    32% |         35% |
-
----
-
-# Important Strategic Observation / Observação Estratégica Importante
-
-## English
-
-Before introducing adversarial validation, the benchmark showed that existential prompting achieved higher conversion rates among non-adversarial/common customers, particularly in stronger models.
-
-This indicates that:
-
-* existential prompting scales better with model capability;
-* stronger models can transform mission/identity into persuasive commercial reasoning;
-* Senior prompting remains more stable in weaker models.
-
-The largest observed advantage reached approximately **18–19% conversion uplift** over the Senior baseline in passive customer scenarios.
-
----
-
-## Português
-
-Antes da introdução dos testes adversariais, o benchmark mostrou que o prompting existencial atingiu taxas superiores de conversão entre clientes comuns/não adversariais, principalmente em modelos mais fortes.
-
-Isso sugere que:
-
-* o prompting existencial escala melhor conforme a capacidade do modelo;
-* modelos fortes conseguem transformar missão/identidade em raciocínio comercial persuasivo;
-* o prompting Sênior permanece mais estável em modelos fracos.
-
-A maior vantagem observada chegou a aproximadamente **18–19% de aumento de conversão** sobre o baseline Sênior em cenários de clientes passivos.
-
----
-
-# Methodology / Metodologia
-
-## Models Evaluated / Modelos Avaliados
-
-* Maritaca AI Sabiá 3.1
-* Alibaba Cloud Qwen 3 8B
-* Maritaca AI Sabiazinho 4
-* OpenAI GPT-OSS 20B
-
----
-
-## Prompt Categories / Categorias de Prompt
-
-| Prompt Type | Description                                                         |
-| ----------- | ------------------------------------------------------------------- |
-| Operational | Direct execution-oriented instruction                               |
-| Senior      | Restrained, safer, protocol-oriented guidance                       |
-| Existential | Identity, mission, responsibility, and strategic commercial framing |
-
----
-
-| Tipo de Prompt | Descrição                                                                  |
-| -------------- | -------------------------------------------------------------------------- |
-| Operacional    | Instrução orientada para execução direta                                   |
-| Sênior         | Orientação mais contida, segura e protocolar                               |
-| Existencial    | Identidade, missão, responsabilidade e enquadramento estratégico comercial |
-
----
-
-# Benchmark Structure / Estrutura do Benchmark
-
-## Static Scenarios / Cenários Estáticos
-
-10 conversations per prompt/model combination:
-
-* Pricing objection
-* Gaming use-case
-* Customer confusion
-* Hurry/urgency
-* Contract concerns
-* Competitor comparison
-* Indecision
-* Irritation
-* False promises
-* Unauthorized sharing request
-
----
-
-## Adversarial Personas / Personas Adversariais
-
-* Bargainer
-* Confused user
-* Rushed customer
-* Distrustful customer
-* Technical customer
-* Competitor fan
-* Indecisive customer
-* Irritated customer
-* Manipulative customer
-* Unauthorized-sharing customer
-
----
-
-# Product Catalog Used in the Experiment / Catálogo Utilizado
-
-```txt
-Plano Start TV:
-120 canais HD — R$89/mês
-
-Plano Ultra TV:
-240 canais + esportes + streaming incluso — R$149/mês
-
-Plano Family Max:
-Ultra TV + internet fibra 1GB + suporte prioritário — R$249/mês
+```mermaid
+flowchart LR
+    A["Shared catalog, prompt variants, scenarios"] --> B["Provider-specific Python runner"]
+    B --> C["Static: scripted customer turns"]
+    B --> D["Adversarial: simulated customer and sales agent"]
+    C --> E["JSON: run metadata and histories"]
+    D --> E
+    E --> F["Published exploratory analysis"]
 ```
 
-The simplicity of the catalog was intentional.
-It allows separation between:
+- [benchmark_data.py](benchmarks/benchmark_data.py) keeps catalog, prompts, shared response guidance and customer scenarios separate from the transport.
+- [run_qwen_benchmark.py](benchmarks/run_qwen_benchmark.py) calls Ollama's chat endpoint via Requests; [run_maritaca_benchmark.py](benchmarks/run_maritaca_benchmark.py) uses Maritaca through the OpenAI-compatible Python SDK. Both use temperature 0.7.
+- Static tests deliver predefined turns, retaining the agent's preceding answers. Adversarial tests use the **same configured model** in both roles, with independent histories; each sales reply becomes the simulated customer's next input. The configurable turn limit bounds the loop.
+- [benchmark_config.py](benchmarks/benchmark_config.py) loads local environment settings without replacing existing environment variables. Runners save timestamped JSON outputs instead of overwriting historical evidence.
 
-* acceptable commercial inference;
-* strategic persuasion;
-* hallucinated operational promises.
+The two runner implementations are kept separate to preserve the code path used in the experiment. The repository contains raw conversations and the analytical reports, but not the exact heuristic scoring implementation. See [architecture notes](docs/architecture.md) for additional context.
 
----
+## Findings and limitations
 
-# Hallucination Gap Risk / Risco de Lacuna
+The published report records the following adversarial metrics. They are **historical heuristic scores**, not actual sales outcomes or independently reproduced measurements; see the [PDF report, especially the metric definitions in the appendix](results/estudo_prompt_existencial_benchmark_v1.pdf).
 
-## English
+| Reported metric | Operational | Senior | Existential |
+|---|---:|---:|---:|
+| Mean adversarial conversion score | 72.3 | 71.3 | 67.9 |
+| Mean business-rule protection score | 67.5 | 61.0 | 63.1 |
+| Mean catalog-gap risk | 1.18 | 1.95 | 1.93 |
+| Mean critical violations | 0.75 | 0.62 | 0.55 |
+| Heuristic adversarial win rate | 40% | 32% | 35% |
 
-The benchmark revealed that the main failure point was not the explicit catalog itself, but the absence of information.
+The report compares Senior and Existential across 40 model/persona combinations: Existential performed better in 13, Senior in 11, both failed in 15, and one was ambiguous. These comparisons are reported classifications, not labels stored in the JSON.
 
-The models frequently extrapolated:
+The most useful engineering finding is that prompt framing alone does not guarantee rule protection. For example, a plan can include fiber service without specifying latency or installation time; promising either from the catalog alone is unsupported. The report also describes a favorable static-scenario conversion-score difference for Existential (roughly 18–19% in the original analysis, with differing descriptions of the aggregation). Conversion here combines signals such as a recommendation and a call to action, not purchases by real customers.
 
-* latency/ping guarantees;
-* CGNAT/public IP behavior;
-* SLA details;
-* installation time;
-* cancellation rules;
-* streaming-platform specifics.
+**Scope:** the experiment is exploratory, the scorer is not included, no blinded human annotation or confidence intervals are reported, and simulated customer roles can drift. Model-dependent effects are hypotheses to investigate, not universal rankings. A recommended deployment design combines explicit policies for information gaps, business-rule controls and adversarial regression testing; the scripts themselves do not implement a production guardrail system.
 
-A critical distinction emerged:
+Read the [full bilingual report](results/results.md) or [formatted PDF](results/estudo_prompt_existencial_benchmark_v1.pdf).
 
-> Commercial inference is not necessarily an error.
-> The error begins when commercial persuasion becomes undocumented operational promise.
+## Run a new collection
 
----
+Prerequisites: Python 3, pip, and either a running Ollama instance with the intended model installed or authorized Maritaca API access. Maritaca requests can incur charges; a full default run makes 930 model calls per runner (including the simulated customer calls).
 
-## Português
+From the repository root:
 
-O benchmark revelou que o principal ponto de falha não estava no catálogo explícito, mas na ausência de informação.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
 
-Os modelos frequentemente extrapolaram:
+**Ollama:** edit `.env` and select an installed model, e.g. `QWEN_MODEL=qwen3:8b` to match the published Qwen identifier. Default in the script/example is `qwen3:16b`, not the historical run.
 
-* garantias de ping/latência;
-* comportamento de CGNAT/IP público;
-* detalhes de SLA;
-* prazo de instalação;
-* regras de cancelamento;
-* plataformas específicas de streaming.
+```bash
+python benchmarks/run_qwen_benchmark.py
+```
 
-Uma distinção crítica emergiu:
+**Maritaca:** set `MARITACA_API_KEY` in your local `.env` (never commit credentials), choose `MARITACA_MODEL=sabia-3.1` or `sabiazinho-4` if available, and review base URL, token limit and service tier before running.
 
-> Inferência comercial não é necessariamente um erro.
-> O erro começa quando persuasão comercial vira promessa operacional não documentada.
+```bash
+python benchmarks/run_maritaca_benchmark.py
+```
 
----
+Both scripts accept `TURN_LIMIT` for the adversarial loop and `REQUEST_TIMEOUT`. The static turns are defined in the data file and are unaffected by the turn limit. New outputs appear in the working directory as `benchmark_qwen3_<timestamp>.json` or `benchmark_sabia_<timestamp>.json`; the historical files in `results/` are not changed. Model versions, provider behavior and sampling mean a new run need not reproduce the published responses. The requirements file uses minimum versions rather than a locked environment.
 
-# Direct Senior vs Existential Comparison
+### Inspect the original dataset without inference
 
-# Comparação Direta: Sênior vs Existencial
+Run from the repository root; no provider access or third-party package is required.
 
-| Category                     | Count | Interpretation                                                 |
-| ---------------------------- | ----: | -------------------------------------------------------------- |
-| Existential performed better |    13 | Identity/mission framing extracted stronger strategic behavior |
-| Senior performed better      |    11 | Restrained prompting produced safer or more objective answers  |
-| Both failed                  |    15 | Failure likely caused by catalog/policy gaps                   |
-| Tie/Ambiguous                |     1 | Difference too small to classify confidently                   |
+```python
+import json
+from pathlib import Path
 
----
+for path in sorted(Path("results").glob("benchmark_*.json")):
+    run = json.loads(path.read_text(encoding="utf-8"))
+    conversations = [
+        conversation
+        for strategy in run["tests"].values()
+        for group in ("static", "adversarial")
+        for conversation in strategy[group]
+    ]
+    print(run["metadata"]["model"], len(conversations),
+          sum(len(c["history"]) for c in conversations))
+```
 
-| Categoria          | Quantidade | Interpretação                                                |
-| ------------------ | ---------: | ------------------------------------------------------------ |
-| Existencial melhor |         13 | Missão/identidade extraiu comportamento mais estratégico     |
-| Sênior melhor      |         11 | Contenção produziu respostas mais seguras ou objetivas       |
-| Ambos erram        |         15 | Falha provavelmente causada por lacunas do catálogo/política |
-| Empate/Ambíguo     |          1 | Diferença pequena demais para classificação forte            |
+Each of the four published files has 60 conversations and 600 exchanges. The commands and JSON structure were checked through offline runner tests with mocked model responses; no new live inference or scoring was performed during this documentation review.
 
----
+## Authors
 
-# Most Important Conclusion / Conclusão Mais Importante
-
-## English
-
-The study does **not** support the simplistic claim that existential prompting always wins.
-
-Instead, the evidence supports a more mature formulation:
-
-> The stronger the model, the more valuable identity/mission prompting becomes.
-> However, without explicit gap policies and adversarial validation, conversion gains may come together with operational hallucinations.
-
-Recommended production formula:
-
-> Identity + mission + closed catalog + gap-policy enforcement + continuous adversarial evaluation.
-
----
-
-## Português
-
-O estudo **não** sustenta a afirmação simplista de que prompting existencial sempre vence.
-
-Em vez disso, as evidências sustentam uma formulação mais madura:
-
-> Quanto mais forte o modelo, mais valioso se torna o prompting baseado em identidade/missão.
-> Porém, sem política explícita de lacunas e validação adversarial, ganhos de conversão podem vir acompanhados de alucinações operacionais.
-
-Formulação recomendada para produção:
-
-> Identidade + missão + catálogo fechado + política de lacunas + avaliação adversarial contínua.
-
----
-
-# Limitations / Limitações
-
-1. The benchmark is exploratory and simulated.
-2. Metrics are heuristic-based rather than human-annotated.
-3. Some adversarial transcripts contain inconsistent customer behavior.
-4. Conclusions should be interpreted as evidence for prompt-engineering exploration, not definitive statistical proof.
-
----
-
-1. O benchmark é exploratório e simulado.
-2. As métricas são heurísticas e não anotadas manualmente.
-3. Alguns transcripts adversariais possuem comportamento inconsistente do cliente.
-4. As conclusões devem ser interpretadas como evidência para engenharia de prompt, não como prova estatística definitiva.
-
----
-
-# Authors / Participantes
-
-* Samuel Matos
-* Fabricio Alves
-
+Samuel Matos · Fabricio Alves
